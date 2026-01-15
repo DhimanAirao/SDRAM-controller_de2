@@ -18,31 +18,31 @@
 // Writes a pattern to memory, then reads it back for verification
 //=============================================================================
 module top_level (
-    input  wire        clk,           // 100MHz system clock
-    input  wire        rst_n,         // Active-low reset
-    input  wire        start,         // Start write/read sequence
-    output wire        done,          // Sequence complete
-    output wire        error,         // Mismatch detected
+    input  logic        clk,           // 100MHz system clock
+    input  logic        rst_n,         // Active-low reset
+    input  logic        start,         // Start write/read sequence
+    output logic        done,          // Sequence complete
+    output logic        error,         // Mismatch detected
 
     /* Seven segment displays */
-    output wire [6:0]  HEX0,
-    output wire [6:0]  HEX1,
-    output wire [6:0]  HEX2,
-    output wire [6:0]  HEX3,
+    output logic [6:0]  HEX0,
+    output logic [6:0]  HEX1,
+    output logic [6:0]  HEX2,
+    output logic [6:0]  HEX3,
     
     // SDRAM Interface
-    output wire [12:0] addr,
-    output wire [1:0]  bank_addr,
+    output logic [12:0] addr,
+    output logic [1:0]  bank_addr,
     inout  tri  [15:0] data,
-    output wire        clock_enable,
-    output wire        cs_n,
-    output wire        ras_n,
-    output wire        cas_n,
-    output wire        we_n,
-    output wire        data_mask_low,
-    output wire        data_mask_high,
-    output wire [3:0]       ledr,
-    output wire [2:0]       ledg
+    output logic        clock_enable,
+    output logic        cs_n,
+    output logic        ras_n,
+    output logic        cas_n,
+    output logic        we_n,
+    output logic        data_mask_low,
+    output logic        data_mask_high,
+    output logic [3:0]       ledr,
+    output logic [2:0]       ledg
 );
 
     // State machine
@@ -179,14 +179,9 @@ module top_level (
             WAIT_WRITE:
                 if (!ctrl_busy) begin
                     if (test_counter == 8'd255)
-                        next_state = HOLD;
+                        next_state = WAIT_WRITE_COMPLETE;
                     else
                         next_state = WAIT_WRITE;
-                end
-
-            HOLD:
-                if (hold_cnt >= HOLD_TIME) begin
-                    next_state = WAIT_WRITE_COMPLETE;
                 end
 
             WAIT_WRITE_COMPLETE:
@@ -282,10 +277,6 @@ module top_level (
                     if (!ctrl_busy) begin
                         test_counter <= test_counter + 8'd1;
                     end
-                end
-
-                HOLD: begin
-                    hold_cnt <= hold_cnt + 1;
                 end
 
                 WAIT_WRITE_COMPLETE: begin
